@@ -1,0 +1,244 @@
+---
+# Sticky Trap theme: Minimal Mistakes "dark" skin + honey/terminal overrides.
+---
+
+@charset "utf-8";
+
+/* ---------- 1. Theme variables (set BEFORE the theme is imported) ---------- */
+$honey:            #f2a600;
+$honey-soft:       #ffc94d;
+$bg:               #0b0e12;
+$panel:            #12161c;
+$panel-2:          #181d25;
+$line:             #262d38;
+$ink:              #e8eaed;
+$ink-dim:          #9aa3ae;
+$ok:               #3ddc84;
+$bad:              #ff5f56;
+
+$global-font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+$header-font-family: "JetBrains Mono", ui-monospace, "DejaVu Sans Mono", monospace;
+$monospace:          "JetBrains Mono", ui-monospace, "DejaVu Sans Mono", monospace;
+
+@import "minimal-mistakes/skins/dark";
+
+$background-color:        $bg;
+$text-color:              $ink;
+$primary-color:           $honey;
+$border-color:            $line;
+$code-background-color:   $panel-2;
+$code-background-color-dark: $panel;
+$form-background-color:   $panel;
+$footer-background-color: #07090c;
+$link-color:              $honey;
+$link-color-hover:        $honey-soft;
+$link-color-visited:      $honey;
+$masthead-link-color:     $ink;
+$masthead-link-color-hover: $honey;
+$navicon-link-color-hover: $honey;
+
+@import "minimal-mistakes";
+
+/* ---------- 2. Global ---------- */
+html { scroll-behavior: smooth; }
+
+body {
+  background-color: $bg;
+  /* faint hexagon (honeycomb) pattern behind everything */
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='98' viewBox='0 0 56 98'%3E%3Cpath d='M28 66L0 50V16L28 0l28 16v34L28 66zm0 32L0 82V66l28 16 28-16v16L28 98z' fill='none' stroke='%23f2a600' stroke-opacity='0.045' stroke-width='1'/%3E%3C/svg%3E");
+}
+
+::selection { background: $honey; color: #000; }
+
+a { text-decoration: none; }
+.page__content a, .archive__item-excerpt a {
+  text-decoration: none;
+  background-image: linear-gradient($honey, $honey);
+  background-size: 0 1px; background-position: 0 100%; background-repeat: no-repeat;
+  transition: background-size .25s ease;
+  &:hover { background-size: 100% 1px; }
+}
+
+/* ---------- 3. Masthead ---------- */
+.masthead {
+  background: rgba(11, 14, 18, .82);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border-bottom: 1px solid $line;
+  position: sticky; top: 0; z-index: 30;
+}
+.site-title {
+  font-family: $monospace; font-weight: 700; letter-spacing: .02em;
+  &::before { content: "⬢ "; color: $honey; }
+}
+.greedy-nav {
+  background: transparent;
+  a { font-family: $monospace; font-size: .85em; }
+  .visible-links a::before {
+    background: $honey; height: 2px; /* underline on hover */
+  }
+}
+
+/* reading progress bar (filled by assets/js/progress.js) */
+#read-progress {
+  position: fixed; top: 0; left: 0; height: 3px; width: 0; z-index: 40;
+  background: linear-gradient(90deg, $honey, $honey-soft);
+  box-shadow: 0 0 10px rgba(242, 166, 0, .7);
+}
+
+/* ---------- 4. Page hero (header image) ---------- */
+.page__hero--overlay {
+  border-bottom: 1px solid $line;
+  .page__title {
+    font-family: $header-font-family; font-weight: 800; letter-spacing: -.01em;
+    text-shadow: 0 2px 24px rgba(0,0,0,.6);
+  }
+  .page__lead { max-width: 720px; color: #d7dbe0; }
+  .btn--primary, .btn {
+    background: $honey; color: #000 !important; border: 0; border-radius: 6px;
+    font-family: $monospace; font-weight: 700; padding: .7em 1.3em;
+    box-shadow: 0 0 0 rgba(242,166,0,0);
+    transition: box-shadow .2s, transform .2s;
+    &:hover { box-shadow: 0 0 24px rgba(242,166,0,.55); transform: translateY(-1px); }
+  }
+}
+
+/* ---------- 5. Headings inside posts: look like code ---------- */
+.page__content {
+  h2 {
+    border-bottom: 1px solid $line; padding-bottom: .35em;
+    &::before { content: "## "; color: $honey; opacity: .8; }
+  }
+  h3::before { content: "### "; color: $honey; opacity: .6; }
+  strong { color: #fff; }
+}
+
+/* ---------- 6. Code blocks: terminal windows ---------- */
+div.highlighter-rouge, figure.highlight {
+  position: relative;
+  border: 1px solid $line; border-radius: 10px;
+  background: $panel !important;
+  padding-top: 1.9em;
+  box-shadow: 0 10px 30px rgba(0,0,0,.35);
+  &::before {               /* the three window dots */
+    content: ""; position: absolute; top: .7em; left: 1em;
+    width: 10px; height: 10px; border-radius: 50%;
+    background: $bad; box-shadow: 16px 0 0 #ffbd2e, 32px 0 0 #27c93f;
+  }
+}
+code.highlighter-rouge {
+  background: rgba(242,166,0,.10); color: $honey-soft;
+  border: 1px solid rgba(242,166,0,.18); border-radius: 4px; padding: .1em .35em;
+}
+
+/* ---------- 7. Tables, images, quotes ---------- */
+.page__content table {
+  border: 1px solid $line; border-radius: 8px; overflow: hidden;
+  thead { background: $panel-2; }
+  th { color: $honey; font-family: $monospace; font-size: .8em; text-transform: uppercase; letter-spacing: .06em; }
+  tr:hover td { background: rgba(242,166,0,.04); }
+}
+.page__content p > img, .page__content img {
+  border: 1px solid $line; border-radius: 10px;
+  box-shadow: 0 14px 40px rgba(0,0,0,.45);
+}
+blockquote {
+  border-left: 3px solid $honey; background: rgba(242,166,0,.06);
+  border-radius: 0 8px 8px 0; padding: .8em 1.2em; font-style: normal;
+}
+
+/* ---------- 8. Sidebar & table of contents ---------- */
+.author__name { font-family: $monospace; color: #fff; }
+.toc {
+  background: $panel; border: 1px solid $line; border-radius: 10px; overflow: hidden;
+  .nav__title { background: $honey; color: #000; font-family: $monospace; }
+  a:hover { color: $honey; }
+  .active a { color: $honey; box-shadow: inset 3px 0 0 $honey; }
+}
+
+/* ---------- 9. Home page ---------- */
+.st-stats {
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 1em; margin: 0 0 2.2em;
+  @media (max-width: 800px) { grid-template-columns: repeat(2, 1fr); }
+}
+.st-stat {
+  background: $panel; border: 1px solid $line; border-radius: 12px;
+  padding: 1em 1.1em; position: relative; overflow: hidden;
+  &::after {
+    content: ""; position: absolute; inset: auto 0 0 0; height: 2px;
+    background: linear-gradient(90deg, $honey, transparent);
+  }
+  b { display: block; font-family: $monospace; font-size: 1.9em; color: #fff; line-height: 1.1; }
+  span { color: $ink-dim; font-size: .75em; }
+}
+
+.st-term {
+  background: $panel; border: 1px solid $line; border-radius: 12px;
+  font-family: $monospace; font-size: .72em; line-height: 1.75;
+  padding: 2.4em 1.3em 1.1em; margin: 0 0 2.5em; position: relative;
+  box-shadow: 0 20px 50px rgba(0,0,0,.45);
+  &::before {
+    content: ""; position: absolute; top: 1em; left: 1.2em;
+    width: 10px; height: 10px; border-radius: 50%;
+    background: $bad; box-shadow: 16px 0 0 #ffbd2e, 32px 0 0 #27c93f;
+  }
+  .t-title { position: absolute; top: .7em; left: 0; right: 0; text-align: center; color: $ink-dim; font-size: .9em; }
+  .line { white-space: pre-wrap; opacity: 0; animation: st-in .3s forwards; color: $ink-dim; }
+  .ts { color: #5d6672; }
+  .ok { color: $ok; } .bad { color: $bad; } .hl { color: $honey; }
+  .cursor { display: inline-block; width: .55em; height: 1.1em; background: $honey; vertical-align: -.2em; animation: st-blink 1s steps(1) infinite; }
+}
+@for $i from 1 through 8 {
+  .st-term .line:nth-child(#{$i + 1}) { animation-delay: #{$i * .45}s; }
+}
+@keyframes st-in { to { opacity: 1; } }
+@keyframes st-blink { 50% { opacity: 0; } }
+
+.archive__subtitle {
+  font-family: $monospace; color: $honey; border-bottom: 1px solid $line;
+  &::before { content: "$ ls posts/ "; color: $ink-dim; }
+  font-size: .9em;
+}
+
+/* post cards */
+.grid__item {
+  .archive__item {
+    background: $panel; border: 1px solid $line; border-radius: 12px; overflow: hidden;
+    height: 100%; transition: transform .25s ease, border-color .25s, box-shadow .25s;
+    &:hover {
+      transform: translateY(-4px); border-color: rgba(242,166,0,.6);
+      box-shadow: 0 18px 40px rgba(0,0,0,.5), 0 0 0 1px rgba(242,166,0,.25);
+    }
+  }
+  .archive__item-teaser { border-radius: 0; max-height: none; img { border: 0; } }
+  .archive__item-title, .page__meta, .archive__item-excerpt { padding: 0 1rem; }
+  .archive__item-title { margin-top: .9em; font-family: $header-font-family; font-size: 1.05em; a { color: #fff; } }
+  .archive__item-excerpt { display: block; color: $ink-dim; padding-bottom: 1rem; font-size: .8em; }
+}
+@include breakpoint($medium) {
+  .grid__item { width: 48.5%; margin-right: 3%; &:nth-child(2n) { margin-right: 0; } }
+}
+
+/* ---------- 10. Footer ---------- */
+.page__footer {
+  border-top: 1px solid $line; color: $ink-dim;
+  footer { font-family: $monospace; font-size: .85em; }
+  a { color: $ink-dim; &:hover { color: $honey; } }
+}
+
+/* ---------- 11. Fixes ---------- */
+.layout--home {
+  .sidebar { display: none; }
+  .archive { float: none; width: 100%; padding-right: 0; }
+}
+.st-stat span { display: block; line-height: 1.45; margin-top: .4em; }
+.page__hero--overlay .page__title { font-size: 2.1em; line-height: 1.15; @include breakpoint($large) { font-size: 2.6em; } }
+.layout--home .page__hero--overlay .page__title { font-size: 2.6em; @include breakpoint($large) { font-size: 3.4em; } }
+
+/* share buttons: outlined honey instead of brand colours */
+.page__share .btn {
+  background: transparent !important; color: $ink !important;
+  border: 1px solid $line; border-radius: 6px; font-family: $monospace; font-size: .7em;
+  &:hover { border-color: $honey; color: $honey !important; box-shadow: 0 0 16px rgba(242,166,0,.25); }
+}
+.page__related-title { color: $honey; font-family: $monospace; }

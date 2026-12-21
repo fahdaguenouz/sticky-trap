@@ -14,7 +14,7 @@ search: true
 
 author:
   name: "Fahd Aguenouz"
-  avatar: # e.g. "/assets/images/avatar.png"
+  avatar:
   bio: "Cybersecurity student. I run honeypots, study real attacks, and write about them so others can defend themselves."
   links:
     - label: "GitHub"

@@ -1,0 +1,7 @@
+main:
+  - title: "Posts"
+    url: /
+  - title: "Lab code"
+    url: https://github.com/fahdaguenouz/sticky-trap/tree/main/lab
+  - title: "About"
+    url: /about/
