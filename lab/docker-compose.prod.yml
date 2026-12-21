@@ -1,0 +1,19 @@
+# Production overrides for the cloud VM. Use with:
+#   docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build
+#
+# Publishes the honeypots on the real internet ports. Only use this on the VM,
+# after the real SSH has moved to a private port (VPN only).
+services:
+  cowrie:
+    ports: !override
+      - "22:2222"   # internet SSH -> Cowrie
+      - "23:2223"   # internet Telnet -> Cowrie
+  web:
+    ports: !override
+      - "80:8080"   # internet HTTP -> fake WordPress
+  canary:
+    ports: !override
+      - "21:2121"     # internet FTP   -> OpenCanary
+      - "3306:3306"   # internet MySQL -> OpenCanary
+      - "6379:6379"   # internet Redis -> OpenCanary
+      - "3389:3389"   # internet RDP   -> OpenCanary

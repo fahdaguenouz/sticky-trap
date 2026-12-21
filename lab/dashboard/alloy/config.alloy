@@ -1,0 +1,102 @@
+// Read the pulled honeypot logs and send them to Loki.
+// Each line keeps its original attack time (the "timestamp" field), not the
+// time we imported it. Duplicate lines from re-pulls are dropped by Loki.
+
+local.file_match "honeypots" {
+  path_targets = [
+    {"__path__" = "/logs/cowrie/cowrie.json*", "honeypot" = "ssh"},
+    {"__path__" = "/logs/web/web.json",        "honeypot" = "web"},
+    {"__path__" = "/logs/canary/opencanary.json*", "honeypot" = "canary"},
+  ]
+}
+
+loki.source.file "honeypots" {
+  targets       = local.file_match.honeypots.targets
+  forward_to    = [loki.process.honeypots.receiver]
+  tail_from_end = false
+}
+
+loki.process "honeypots" {
+  // Cowrie and the web honeypot use timestamp/eventid/src_ip.
+  // OpenCanary uses utc_time/logtype/src_host - "||" takes whichever exists.
+  stage.json {
+    expressions = {
+      ts      = "timestamp || utc_time",
+      eventid = "eventid || to_string(logtype)",
+      src_ip  = "src_ip || src_host",
+    }
+  }
+
+  stage.match {
+    selector = "{honeypot=\"canary\"}"
+
+    // OpenCanary's own startup/status messages have no attacker IP.
+    stage.drop {
+      source              = "src_ip"
+      expression          = "^$"
+      drop_counter_reason = "canary_internal"
+    }
+
+    // Turn OpenCanary's numeric log types into readable event names.
+    stage.template {
+      source   = "eventid"
+      template = `{{ $m := dict "2000" "canary.ftp.login" "8001" "canary.mysql.login" "9003" "canary.mysql.connect" "14001" "canary.rdp.connect" "17001" "canary.redis.command" }}{{ or (get $m .Value) (print "canary." .Value) }}`
+    }
+  }
+
+  // Drop our own traffic (tests, admin). EXCLUDE_IPS is a regex set in .env.
+  stage.drop {
+    source              = "src_ip"
+    expression          = coalesce(sys.env("EXCLUDE_IPS"), "^$")
+    drop_counter_reason = "own_ip"
+  }
+
+  stage.timestamp {
+    source = "ts"
+    format = "RFC3339Nano"
+    // OpenCanary: "2026-12-18 21:26:51.397477" (UTC)
+    fallback_formats = ["2006-01-02 15:04:05.999999"]
+  }
+
+  // GeoIP: country and network (ASN) of the attacker's IP, from the free
+  // DB-IP Lite databases (scripts/update-geoip.sh). Stored as structured
+  // metadata, so they can be grouped on in queries without being labels.
+  stage.geoip {
+    source  = "src_ip"
+    db      = "/geoip/dbip-country-lite.mmdb"
+    db_type = "country"
+  }
+
+  stage.geoip {
+    source  = "src_ip"
+    db      = "/geoip/dbip-asn-lite.mmdb"
+    db_type = "asn"
+  }
+
+  stage.structured_metadata {
+    values = {
+      country_code = "geoip_country_code",
+      country      = "geoip_country_name",
+      asn          = "geoip_autonomous_system_number",
+      as_org       = "geoip_autonomous_system_organization",
+    }
+  }
+
+  // Only low-cardinality labels. IPs, passwords etc. stay in the JSON line
+  // and are extracted at query time with "| json".
+  stage.labels {
+    values = {eventid = ""}
+  }
+
+  stage.label_drop {
+    values = ["filename"]
+  }
+
+  forward_to = [loki.write.local.receiver]
+}
+
+loki.write "local" {
+  endpoint {
+    url = "http://loki:3100/loki/api/v1/push"
+  }
+}

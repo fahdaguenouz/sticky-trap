@@ -1,0 +1,21 @@
+# Which logins the fake SSH/Telnet server accepts. user:x:password
+# Processing stops at the first match; anything not listed is refused.
+# Only common weak passwords work, so random-string "is this a honeypot?"
+# probes (e.g. root:YyIoZXfu) fail like on a real server.
+root:x:admin
+root:x:123456
+root:x:password
+root:x:12345678
+root:x:1234
+root:x:root123
+root:x:qwerty
+root:x:P@ssw0rd
+root:x:ubuntu
+root:x:debian
+admin:x:admin
+admin:x:admin123
+admin:x:password
+deploy:x:deploy
+deploy:x:deploy123
+test:x:test
+ubuntu:x:ubuntu

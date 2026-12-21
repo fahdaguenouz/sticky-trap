@@ -1,0 +1,52 @@
+# Site settings. GitHub Pages reads this file and builds the blog with Jekyll.
+title: "Sticky Trap"
+description: "Honeypot diaries: I put fake servers on the internet and write about who attacks them, and how."
+url: "https://fahdaguenouz.github.io"
+baseurl: "/sticky-trap"
+repository: "fahdaguenouz/sticky-trap"
+locale: "en-US"
+permalink: /:categories/:title/
+
+# Theme: Minimal Mistakes, dark skin (loaded straight from GitHub)
+remote_theme: "mmistakes/minimal-mistakes@4.26.2"
+minimal_mistakes_skin: "dark"
+search: true
+
+author:
+  name: "Fahd Aguenouz"
+  avatar: # e.g. "/assets/images/avatar.png"
+  bio: "Cybersecurity student. I run honeypots, study real attacks, and write about them so others can defend themselves."
+  links:
+    - label: "GitHub"
+      icon: "fab fa-fw fa-github"
+      url: "https://github.com/fahdaguenouz"
+
+og_image: "/assets/images/posts/01-cover.png"   # default preview image for links
+
+markdown: kramdown
+plugins:
+  - jekyll-include-cache
+  - jekyll-feed
+  - jekyll-seo-tag
+  - jekyll-sitemap
+
+include: ["_pages"]
+exclude: ["_design", "lab", "README.md", "Gemfile", "Gemfile.lock", "vendor", ".jekyll-cache"]
+
+paginate: 10
+paginate_path: /page:num/
+
+defaults:
+  - scope: { path: "", type: posts }
+    values:
+      layout: single
+      author_profile: true
+      read_time: true
+      share: true
+      related: true
+      toc: true
+      toc_sticky: true
+  - scope: { path: "_pages" }
+    values:
+      layout: single
+      author_profile: true

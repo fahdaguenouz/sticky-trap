@@ -1,0 +1,41 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>
+html,body{margin:0;width:1200px;height:760px;background:#191919;font-family:"DejaVu Sans",sans-serif;color:#efefef}
+.w{padding:34px 48px}
+h2{margin:0 0 4px;font-size:26px}.sub{color:#9c9c9c;font-size:16px;margin-bottom:26px}
+.row{display:flex;gap:22px;justify-content:center}
+.net{border:1px dashed #555;border-radius:12px;padding:14px;text-align:center;color:#9c9c9c;font-size:16px;margin:0 auto 18px;width:1040px}
+.net b{color:#efefef}
+.ports{display:flex;justify-content:space-around;color:#f2a600;font:15px "DejaVu Sans Mono",monospace;margin:4px 0 6px}
+.vm{border:2px solid #338ced;border-radius:14px;padding:18px 22px 20px;width:1040px;margin:0 auto;position:relative}
+.vm .lbl{position:absolute;top:-13px;left:22px;background:#191919;padding:0 8px;color:#338ced;font-weight:bold;font-size:15px}
+.box{flex:1;background:#232323;border:1px solid #3a3a3a;border-radius:10px;padding:14px 16px}
+.box h3{margin:0 0 6px;font-size:18px}.box p{margin:0;color:#9c9c9c;font-size:14px;line-height:1.45}
+.tag{display:inline-block;font:12px "DejaVu Sans Mono",monospace;color:#191919;background:#f2a600;border-radius:4px;padding:1px 6px;margin-bottom:8px}
+.logs{display:flex;justify-content:space-around;margin-top:12px;font:13px "DejaVu Sans Mono",monospace;color:#9c9c9c}
+.admin{margin-top:14px;padding:9px 14px;border-radius:8px;background:#1d2a1f;border:1px solid #0aac2355;color:#9c9c9c;font-size:14px}
+.admin b{color:#0aac23}
+.arrow{text-align:center;color:#9c9c9c;font-size:15px;margin:14px 0}
+.arrow b{color:#efefef}
+.lap{display:flex;gap:16px;width:1040px;margin:0 auto}
+.lap .box{border-color:#e7662466}
+.lap h3{color:#e76624}
+</style></head><body><div class="w">
+<h2>How the lab is built</h2><div class="sub">Attackers only ever reach the fake services. Analysis happens on my own laptop.</div>
+<div class="net"><b>The internet</b>: bots, scanners and attackers (the server was never advertised anywhere)
+<div class="ports"><span>SSH 22 · Telnet 23</span><span>Web 80</span><span>FTP 21 · MySQL 3306 · Redis 6379 · RDP 3389</span></div></div>
+<div class="vm"><span class="lbl">Small cloud server (1 GB RAM): honeypots only</span>
+<div class="row">
+<div class="box"><span class="tag">Trap 1 + 2</span><h3>Cowrie</h3><p>A fake Linux server with a fake shell. Logins with weak passwords "work"; every command is recorded and <b style="color:#efefef">never really runs</b>.</p></div>
+<div class="box"><span class="tag">Web trap</span><h3>Fake WordPress</h3><p>Written from scratch in Go. Login forms that always fail, plus bait files that only contain fake secrets.</p></div>
+<div class="box"><span class="tag">Trap 3</span><h3>OpenCanary</h3><p>Fake database, file-sharing and Remote Desktop services that record every login and command attempt.</p></div>
+</div>
+<div class="logs"><span>→ cowrie.json</span><span>→ web.json</span><span>→ opencanary.json</span></div>
+<div class="admin"><b>🔒 Locked down:</b> containers with no privileges · outbound traffic limited · admin access only through a private VPN · malware never executed</div>
+</div>
+<div class="arrow">⬇ logs are pulled over the VPN to <b>my laptop</b>, only when I choose ⬇</div>
+<div class="lap">
+<div class="box"><h3>Alloy</h3><p>Collects, cleans and enriches every line (country, network).</p></div>
+<div class="box"><h3>Loki</h3><p>Stores and indexes the logs, answers queries.</p></div>
+<div class="box"><h3>Grafana</h3><p>Dashboards: map, top passwords, commands, timelines.</p></div>
+<div class="box"><h3>Threat intel</h3><p>Malware checked on VirusTotal and MalwareBazaar <b style="color:#efefef">by hash only</b>.</p></div>
+</div></div></body></html>

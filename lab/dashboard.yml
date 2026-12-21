@@ -1,0 +1,55 @@
+# Local analysis stack: Loki (log store) + Alloy (reads ./logs) + Grafana.
+# Runs on YOUR machine only, never on the honeypot server.
+#
+#   ./scripts/pull-logs.sh                         # 1. fetch new logs
+#   docker compose -f dashboard.yml up -d          # 2. start the dashboard
+#   open http://127.0.0.1:3000                     # 3. look
+#   docker compose -f dashboard.yml down           # 4. stop (data is kept)
+name: sticky-trap-dashboard
+
+services:
+  loki:
+    image: grafana/loki:3.4.2
+    command: ["-config.file=/etc/loki/loki.yaml"]
+    volumes:
+      - ./dashboard/loki/loki.yaml:/etc/loki/loki.yaml:ro
+      - loki-data:/loki
+    restart: unless-stopped
+
+  alloy:
+    image: grafana/alloy:v1.8.2
+    command:
+      - run
+      - --server.http.listen-addr=0.0.0.0:12345
+      - --storage.path=/var/lib/alloy/data
+      - /etc/alloy/config.alloy
+    environment:
+      - EXCLUDE_IPS=${EXCLUDE_IPS:-}   # set in .env (git-ignored)
+    volumes:
+      - ./dashboard/alloy/config.alloy:/etc/alloy/config.alloy:ro
+      - ./logs:/logs:ro
+      - ./dashboard/geoip:/geoip:ro
+      - alloy-data:/var/lib/alloy/data
+    depends_on: [loki]
+    restart: unless-stopped
+
+  grafana:
+    image: grafana/grafana:11.6.0
+    ports:
+      - "127.0.0.1:3000:3000"   # local only
+    environment:
+      - GF_AUTH_ANONYMOUS_ENABLED=true
+      - GF_AUTH_ANONYMOUS_ORG_ROLE=Viewer
+      - GF_ANALYTICS_REPORTING_ENABLED=false
+      - GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH=/var/lib/grafana/dashboards/honeypot.json
+    volumes:
+      - ./dashboard/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./dashboard/grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - grafana-data:/var/lib/grafana
+    depends_on: [loki]
+    restart: unless-stopped
+
+volumes:
+  loki-data:
+  alloy-data:
+  grafana-data:

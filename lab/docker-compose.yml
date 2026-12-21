@@ -1,0 +1,78 @@
+services:
+  cowrie:
+    image: cowrie/cowrie:latest
+    container_name: sticky-trap-ssh
+    restart: unless-stopped
+    ports:
+      # Local testing: only reachable from this machine.
+      # docker-compose.prod.yml publishes 22 (SSH) and 23 (Telnet) on the server.
+      - "127.0.0.1:2222:2222"
+      - "127.0.0.1:2323:2223"
+    environment:
+      # Cowrie reads COWRIE_<SECTION>_<OPTION> to override its config.
+      # Persona: Debian 12 web server of "Example Corp". Everything must
+      # agree (SSH banner, kernel, /etc files, web Server header) or bots
+      # can spot the honeypot.
+      - COWRIE_HONEYPOT_HOSTNAME=my-web-01
+      - COWRIE_SSH_VERSION=SSH-2.0-OpenSSH_9.2p1 Debian-2+deb12u3
+      - COWRIE_TELNET_ENABLED=yes
+      # Custom fake filesystem: run scripts/build-cowrie-fs.sh first
+      - COWRIE_SHELL_FILESYSTEM=/cowrie/custom/fs.pickle
+    volumes:
+      - cowrie-var:/cowrie/cowrie-git/var
+      - ./cowrie/build/fs.pickle:/cowrie/custom/fs.pickle:ro
+      - ./cowrie/userdb.txt:/cowrie/cowrie-git/etc/userdb.txt:ro
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    mem_limit: 512m
+    pids_limit: 200
+
+  web:
+    build: ./web
+    image: sticky-trap-web:latest
+    container_name: sticky-trap-web
+    restart: unless-stopped
+    ports:
+      # Local testing: only reachable from this machine.
+      # On the VPS, change to "80:8080".
+      - "127.0.0.1:8080:8080"
+    volumes:
+      - web-data:/data
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    mem_limit: 128m
+    pids_limit: 100
+
+  canary:
+    build: ./canary
+    image: sticky-trap-canary:latest
+    container_name: sticky-trap-canary
+    restart: unless-stopped
+    ports:
+      # Local testing: only reachable from this machine.
+      # docker-compose.prod.yml publishes 21, 3306, 6379 and 3389 on the server.
+      - "127.0.0.1:2121:2121"   # FTP
+      - "127.0.0.1:13306:3306"  # MySQL / MariaDB
+      - "127.0.0.1:16379:6379"  # Redis
+      - "127.0.0.1:13389:3389"  # RDP
+    volumes:
+      - canary-logs:/var/log/opencanary
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    mem_limit: 160m
+    pids_limit: 100
+
+volumes:
+  cowrie-var:
+  web-data:
+  canary-logs:

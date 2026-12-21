@@ -1,0 +1,20 @@
+# Captured attack data: never commit it
+logs/
+downloads/
+*.log
+*.json
+
+# Secrets and local overrides
+.env
+
+# Tool folders
+.vibe-learn/
+
+# GeoIP databases (downloaded by scripts/update-geoip.sh)
+dashboard/geoip/
+
+# Generated Cowrie filesystem (scripts/build-cowrie-fs.sh)
+cowrie/build/
+# ...except the FAKE bait .env shown inside the Cowrie honeypot
+!cowrie/honeyfs/var/www/*/.env
+__pycache__/

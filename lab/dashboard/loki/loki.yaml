@@ -1,0 +1,45 @@
+# Single-process Loki storing everything on local disk.
+auth_enabled: false
+
+server:
+  http_listen_port: 3100
+  log_level: warn
+
+common:
+  path_prefix: /loki
+  replication_factor: 1
+  ring:
+    kvstore:
+      store: inmemory
+  storage:
+    filesystem:
+      chunks_directory: /loki/chunks
+      rules_directory: /loki/rules
+
+# Logs arrive in batches, out of time order (daily files, manual pulls).
+# Loki accepts entries up to max_chunk_age/2 older than the newest one in a
+# stream, so 1440h (60 days) lets a whole 30-day project import in any order.
+ingester:
+  max_chunk_age: 1440h
+  chunk_idle_period: 30m
+
+schema_config:
+  configs:
+    - from: 2024-01-01
+      store: tsdb
+      object_store: filesystem
+      schema: v13
+      index:
+        prefix: index_
+        period: 24h
+
+limits_config:
+  # We import logs days or weeks after they happened (manual pulls),
+  # so old timestamps must be accepted.
+  reject_old_samples: false
+  max_query_series: 5000
+  volume_enabled: true
+  allow_structured_metadata: true
+
+analytics:
+  reporting_enabled: false
