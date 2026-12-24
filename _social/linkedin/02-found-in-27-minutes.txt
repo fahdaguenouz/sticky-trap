@@ -2,7 +2,7 @@ My honeypot was online for 24 hours. Here's what moved in. 🪤
 
 Day 1 of running fake servers on the internet:
 ⏱️ First scan after 27 minutes
-🔑 164 SSH break-in attempts, 50 "successful" (into a fake shell)
+🔑 164 SSH connections, 50 "successful" logins (into a fake shell)
 🌍 140 different attacking IPs
 
 What the bots did once "inside" surprised me:

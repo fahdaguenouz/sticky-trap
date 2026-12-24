@@ -11,6 +11,7 @@ attacks and how.
 | # | Title |
 |---|---|
 | 1 | [I built a honeypot lab on a student budget](https://fahdaguenouz.github.io/sticky-trap/honeypot-diaries/building-a-honeypot-lab/) |
+| 2 | [Found in 27 minutes: my honeypot's first 24 hours](https://fahdaguenouz.github.io/sticky-trap/honeypot-diaries/found-in-27-minutes/) |
 
 ## The lab code
 
