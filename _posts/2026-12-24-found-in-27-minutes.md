@@ -1,5 +1,5 @@
 ---
-title: "Found in 27 minutes: my honeypot's first 24 hours"
+title: "My server was 14 hours old when a worm moved in"
 excerpt: "A crypto-mining worm that has been spreading for four years, bots hunting for Telegram sessions and SMS modems, and a proxy hunter. All in the first day."
 date: 2026-12-24
 categories: [honeypot-diaries]

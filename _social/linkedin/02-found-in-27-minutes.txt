@@ -1,4 +1,4 @@
-My honeypot was online for 24 hours. Here's what moved in. 🪤
+My server was 14 hours old when a worm moved in. 🪤
 
 Day 1 of running fake servers on the internet:
 ⏱️ First scan after 27 minutes
@@ -13,7 +13,7 @@ What the bots did once "inside" surprised me:
 🔹 Looked for SMS modems, which can intercept two-factor codes
 🔹 Tried to use my server as a proxy, 37 times
 
-And then a worm arrived: a 30 MB Go program disguised as "sshd", flagged by 50/73 antivirus engines as a cryptominer. VirusTotal first saw this exact file in 2022, and it's still spreading today. It came from two different machines, most likely victims themselves.
+And the worm? A 30 MB Go program disguised as "sshd", flagged by 50/73 antivirus engines as a cryptominer. VirusTotal first saw this exact file in 2022, and it's still spreading today. It came from two different machines, most likely victims themselves.
 
 (I never ran it. Malware is analysed by hash only.)
 

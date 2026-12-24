@@ -1,4 +1,4 @@
-# Found in 27 minutes: my honeypot's first 24 hours
+# My server was 14 hours old when a worm moved in
 
 ### A crypto-mining worm spreading for four years, bots hunting Telegram sessions and SMS modems, and a proxy hunter. All in day one.
 

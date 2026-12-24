@@ -114,7 +114,7 @@ All the code and configuration are public on [GitHub](https://github.com/fahdagu
 
 In the next stories:
 
-1. **Found in 27 minutes:** the first 24 hours in detail. The passwords bots tried, the commands they typed, and a crypto-mining worm that installed itself.
+1. **My server was 14 hours old when a worm moved in:** the first 24 hours in detail. The passwords bots tried, the commands they typed, and a crypto-mining worm that installed itself.
 2. **Low and slow:** two machines on two continents sharing one password list.
 3. **I opened Telnet and a botnet moved in:** traffic grew about 100×.
 
