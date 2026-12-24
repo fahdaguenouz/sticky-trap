@@ -1,0 +1,30 @@
+My honeypot was online for 24 hours. Here's what moved in. 🪤
+
+Day 1 of running fake servers on the internet:
+⏱️ First scan after 27 minutes
+🔑 164 SSH break-in attempts, 50 "successful" (into a fake shell)
+🌍 140 different attacking IPs
+
+What the bots did once "inside" surprised me:
+
+🔹 Checked if a rival was already crypto-mining on the machine
+🔹 Looked for MikroTik routers to hijack
+🔹 Searched for Telegram Desktop login data, to steal accounts without a password
+🔹 Looked for SMS modems, which can intercept two-factor codes
+🔹 Tried to use my server as a proxy, 37 times
+
+And then a worm arrived: a 30 MB Go program disguised as "sshd", flagged by 50/73 antivirus engines as a cryptominer. VirusTotal first saw this exact file in 2022, and it's still spreading today. It came from two different machines, most likely victims themselves.
+
+(I never ran it. Malware is analysed by hash only.)
+
+Lessons:
+✅ A new server is found in minutes, so secure it before it goes online
+✅ Use SSH keys, turn off password login
+✅ An unusual SSH port hides nothing: mine was found within a day too
+
+Full story with the commands, malware hashes and IOCs:
+📖 Blog: https://fahdaguenouz.github.io/sticky-trap/honeypot-diaries/found-in-27-minutes/
+📖 Medium: [MEDIUM LINK]
+💻 Code: https://github.com/fahdaguenouz/sticky-trap
+
+#cybersecurity #honeypot #malwareanalysis #threatintelligence #blueteam #SOC #infosec #linuxsecurity #threathunting #learninginpublic

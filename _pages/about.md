@@ -25,5 +25,5 @@ internet.
 - IP addresses shown here are those of machines that attacked my honeypot. Many
   of them are themselves **hacked devices**, so their owners are victims too.
 
-I'm a cybersecurity student and I'm learning security operations (SOC) work
+This is my **personal research lab**. I'm a cybersecurity student learning security operations (SOC) work
 through this project. Feedback is very welcome on [GitHub](https://github.com/fahdaguenouz).

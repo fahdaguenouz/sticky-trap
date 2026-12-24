@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><style>
+html,body{margin:0;width:1200px;height:620px;background:#0f1216;overflow:hidden;font-family:"DejaVu Sans",sans-serif}
+.hex{position:absolute;inset:0;opacity:.05;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='98' viewBox='0 0 56 98'%3E%3Cpath d='M28 66L0 50V16L28 0l28 16v34L28 66zm0 32L0 82V66l28 16 28-16v16L28 98z' fill='none' stroke='%23f2a600' stroke-width='1.2'/%3E%3C/svg%3E")}
+h1{position:absolute;left:60px;top:38px;margin:0;color:#efefef;font-size:30px}
+h1 span{color:#f2a600}
+.sub{position:absolute;left:60px;top:84px;color:#9c9c9c;font-size:17px}
+.term{position:absolute;left:60px;right:60px;top:130px;bottom:50px;background:#191919;border:1px solid #333;border-radius:12px;
+ font:17px/1.75 "JetBrains Mono NL","DejaVu Sans Mono",monospace;color:#9c9c9c;padding:46px 26px 18px;box-shadow:0 20px 60px #000a}
+.bar{position:absolute;top:16px;left:20px;display:flex;gap:8px}.bar i{width:12px;height:12px;border-radius:50%;display:block}
+.bar i:nth-child(1){background:#ff5f56}.bar i:nth-child(2){background:#ffbd2e}.bar i:nth-child(3){background:#27c93f}
+.ttl{position:absolute;top:12px;left:0;right:0;text-align:center;font-size:14px;color:#777}
+.g{color:#f2a600;font-weight:bold;margin-top:8px}
+.g:first-of-type{margin-top:0}
+b{color:#efefef;font-weight:normal}
+.c{color:#6f6f6f}
+.foot{position:absolute;right:60px;bottom:18px;color:#777;font-size:13px}
+</style></head><body>
+<div class="hex"></div>
+<h1>What bots typed after <span>"logging in"</span></h1>
+<div class="sub">Real commands from the first 24 hours, grouped by goal. None of them ran on a real system.</div>
+<div class="term"><div class="bar"><i></i><i></i><i></i></div><div class="ttl">fake shell · recorded by Cowrie</div>
+<div class="g"># 1. What machine is this?</div>
+<div>$ <b>uname -a</b>; <b>cat /proc/cpuinfo</b>; <b>ifconfig</b>; <b>LC_ALL=C top -bn1</b></div>
+<div class="g"># 2. Is someone already mining here?</div>
+<div>$ <b>ps | grep '[Mm]iner'</b>; <b>ps -ef | grep '[Mm]iner'</b></div>
+<div class="g"># 3. Anything valuable to steal?</div>
+<div>$ <b>/ip cloud print</b>   <span class="c">← is this a MikroTik router?</span></div>
+<div>$ <b>ls -la ~/.local/share/TelegramDesktop/tdata /dev/ttyGSM* /var/spool/sms/* …</b></div>
+<div>$ <b>locate D877F783D5D3EF8Cs</b>   <span class="c">← Telegram login data, SMS modems</span></div>
+<div>$ <b>echo Hi | cat -n</b>   <span class="c">← does this shell behave like a real one?</span></div>
+<div class="g"># 4. Install the worm</div>
+<div>$ <b>chmod +x ./.4845585614529696899/sshd;nohup ./.4845585614529696899/sshd 0.0.0.0 …</b></div>
+</div>
+<div class="foot">Sticky Trap · Honeypot Diaries #2</div>
+</body></html>

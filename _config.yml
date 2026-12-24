@@ -31,7 +31,7 @@ plugins:
   - jekyll-sitemap
 
 include: ["_pages"]
-exclude: ["_design", "lab", "README.md", "Gemfile", "Gemfile.lock", "vendor", ".jekyll-cache"]
+exclude: ["_design", "_social", "lab", "README.md", "Gemfile", "Gemfile.lock", "vendor", ".jekyll-cache"]
 
 paginate: 10
 paginate_path: /page:num/

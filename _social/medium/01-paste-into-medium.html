@@ -1,0 +1,103 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>Medium paste: post 1</title>
+<style>body{max-width:720px;margin:40px auto;font:18px/1.6 Georgia,serif;color:#222}img{max-width:100%}code{background:#eee;padding:1px 4px}
+.howto{font:14px sans-serif;background:#fff6dd;border:1px solid #f2a600;padding:12px 16px;border-radius:8px}</style></head><body>
+<div class="howto"><b>How to use:</b> click just before the title, press Ctrl+Shift+End, Ctrl+C, then Ctrl+V in a new Medium story. Delete this yellow box if it gets copied.</div>
+<h1>I built a honeypot lab on a student budget, and attackers found it in 27 minutes</h1>
+<h3>Three traps, one small cloud server, and every attack recorded. Here is how I built it.</h3>
+<p><img alt="Cover" src="https://fahdaguenouz.github.io/sticky-trap/assets/images/posts/01-cover.png" /></p>
+<p>On December 17, 2026, at 18:35 UTC, I put a small server on the internet. I told <strong>nobody</strong> about it: no website linked to it, no domain name, no announcement.</p>
+<p><strong>27 minutes later, the first scanner arrived. Eight minutes after that, someone tried to log in as root.</strong></p>
+<p>This is the first story in a series about that server. It's a <strong>honeypot</strong>, a machine built to be attacked, and I'm recording everything it sees for 30 days. This story explains what I built and why. The next ones are about what I caught.</p>
+<h2>What is a honeypot?</h2>
+<p>A honeypot is a computer put online <strong>on purpose to be attacked</strong>.</p>
+<p>Picture a shop that puts a fake cash register near the door, filled with nothing and watched by hidden cameras. Any thief who goes for it gets filmed, the shop loses nothing, and it learns how thieves operate.</p>
+<p>A honeypot works the same way, with one big advantage: <strong>nobody legitimate has a reason to connect to it.</strong> It isn't advertised and offers no real service, so there's no "normal" traffic to filter out. Every connection is a scanner, a bot or an attacker.</p>
+<p>There are two kinds:</p>
+<ul>
+<li><strong>Low/medium interaction (mine):</strong> a <em>simulation</em>. The login, the shell and the services are fake. Commands are recorded but <strong>never actually run</strong>. Low risk.</li>
+<li><strong>High interaction:</strong> a real, vulnerable machine, closely watched. High risk, because the attacker really controls it.</li>
+</ul>
+<p>With nobody watching the server 24/7, I chose simulation.</p>
+<h2>The budget problem</h2>
+<p>My budget was zero, so the plan was a free cloud server.</p>
+<ul>
+<li><strong>Oracle Cloud's free tier</strong> looked perfect on paper, but the free machines were "out of capacity" in my region, and the alternative asked for a card deposit I didn't have.</li>
+<li><strong>Azure for Students</strong> worked: free credit with a student e-mail and no card. I used the smallest practical machine, <strong>1 GB of RAM</strong> running Ubuntu, which costs a few dollars a month in credit.</li>
+</ul>
+<p>1 GB of RAM is tiny, and that shaped every decision: everything had to be light.</p>
+<h2>The architecture</h2>
+<p><img alt="How the lab is built: three traps on a small cloud server, analysis on my laptop" src="https://fahdaguenouz.github.io/sticky-trap/assets/images/posts/01-architecture.png" /></p>
+<p>The server runs <strong>only the traps</strong>. All the analysis happens on my own laptop, which pulls the logs when I choose. The server never connects to me.</p>
+<h2>Trap 1: Cowrie, a fake Linux server (SSH and Telnet)</h2>
+<p><a href="https://github.com/cowrie/cowrie">Cowrie</a> is an open-source honeypot that pretends to be a Linux server. Attackers can log in, get a shell, type commands and even download malware, but <strong>the shell is fake</strong>:</p>
+<ul>
+<li><code>uname -a</code> returns a pre-written answer.</li>
+<li><code>ls</code> and <code>cat</code> read a fake disk (a snapshot stored in one file).</li>
+<li><code>wget</code> really downloads the file, but Cowrie only <strong>stores it and records its fingerprint</strong>. It never runs it.</li>
+</ul>
+<p><strong>Out of the box, Cowrie is easy to spot.</strong> Its default hostname and user are well known, and it accepts almost any password for root. Bots check for exactly that: if a random password like <code>root:YyIoZXfu</code> works, it's a honeypot.</p>
+<p>So I gave it a <strong>costume</strong>: a believable server for a fictional small company, with a consistent operating system everywhere you look (SSH banner, kernel, <code>/etc/os-release</code>), a real-looking admin user with a shell history, and <strong>bait files</strong> containing fake database passwords. Only common weak passwords "work" now, like on a real badly-managed server. I'll share the exact disguise when the experiment ends; publishing it now would help bots recognise it.</p>
+<h2>Trap 2: a fake WordPress site, written in Go</h2>
+<p>WordPress powers about 40% of the web, so bots constantly hunt for WordPress login pages and forgotten config files. I wrote a small fake WordPress site in <strong>Go</strong>, about 340 lines using only the standard library:</p>
+<ul>
+<li><code>/wp-login.php</code>: a real-looking login form. Every password is "incorrect", and I record the username and password.</li>
+<li><code>/xmlrpc.php</code>: WordPress's XML-RPC endpoint, a brute-force favourite. Every login fails.</li>
+<li><code>/.env</code>: <strong>bait</strong>, a "leaked" config file full of fake secrets. I record who comes for it.</li>
+<li>Anything else gets an Apache-style 404 page, and I record the path they probed.</li>
+</ul>
+<p>The visitor is hostile by definition, so the code is defensive:</p>
+<ul>
+<li>request bodies are capped at 64 KB and every logged value is truncated</li>
+<li>timeouts stop slow-connection attacks</li>
+<li>HTML escaping stops script injection through the login form</li>
+</ul>
+<p>It runs in an <strong>11 MB container with no shell and no tools</strong>, as an unprivileged user, and uses about 5 MB of RAM.</p>
+<h2>Trap 3: OpenCanary, fake doors for databases and Remote Desktop</h2>
+<p><a href="https://github.com/thinkst/opencanary">OpenCanary</a> imitates the first few messages of many services. I enabled four that attackers love:</p>
+<ul>
+<li><strong>FTP (port 21):</strong> file shares and stolen website files.</li>
+<li><strong>MySQL (3306):</strong> data to steal or ransom.</li>
+<li><strong>Redis (6379):</strong> often left without a password, and abusable to take over a server.</li>
+<li><strong>Remote Desktop, RDP (3389):</strong> the classic way in for ransomware gangs.</li>
+</ul>
+<p>If Cowrie is a whole fake house, OpenCanary is <strong>a row of fake front doors with cameras</strong>: I see who tries the handle and which key they use, but the doors never open.</p>
+<h2>Not becoming part of the problem</h2>
+<p>A honeypot that gets <em>really</em> hacked becomes a weapon against others. That was my biggest worry, so:</p>
+<ul>
+<li><strong>Every trap runs in a locked-down container:</strong> no Linux privileges, no way to become root, memory and process limits, read-only filesystems where possible.</li>
+<li><strong>The real admin access is hidden.</strong> It isn't reachable from the internet at all, only through a private VPN.</li>
+<li><strong>Outbound traffic is restricted</strong> at the cloud firewall. The server can resolve names, fetch updates and sync its clock. It can't send spam, scan other machines, or act as a proxy (which bots tried on day one).</li>
+<li><strong>Malware is never run or opened.</strong> I only look up its SHA-256 fingerprint on VirusTotal and MalwareBazaar.</li>
+<li><strong>No hacking back.</strong> I observe, nothing more.</li>
+</ul>
+<h2>Seeing it: a free mini-SIEM on my laptop</h2>
+<p>Raw logs are thousands of JSON lines, so I built a small analysis stack with three free tools from Grafana Labs. Together they do the core job of a SIEM, the main tool of a security operations centre (SOC):</p>
+<ul>
+<li><strong>Alloy</strong> reads the logs from all three traps, converts them to one common format, drops my own test traffic, and adds the <strong>country and network</strong> of each attacker IP (free DB-IP data).</li>
+<li><strong>Loki</strong> stores the logs and answers queries.</li>
+<li><strong>Grafana</strong> turns the queries into dashboards.</li>
+</ul>
+<p>Here's the map for the <strong>first 24 hours</strong>. Each dot is a country that sent at least one attacker:</p>
+<p><img alt="World map of attacker countries during the first 24 hours" src="https://fahdaguenouz.github.io/sticky-trap/assets/images/posts/day1-map.png" /></p>
+<p>And the activity hour by hour:</p>
+<p><img alt="SSH connections and web requests per hour during the first 24 hours" src="https://fahdaguenouz.github.io/sticky-trap/assets/images/posts/day1-hourly.png" /></p>
+<p>SSH attacks never stop: a handful every hour, all night long. The web side is quieter, apart from two large automated scans that sent <strong>hundreds of requests in a single hour</strong>.</p>
+<p>All the code and configuration are public on <a href="https://github.com/fahdaguenouz/sticky-trap/tree/main/lab">GitHub</a>, with the disguise replaced by placeholders until the experiment ends.</p>
+<h2>What's next</h2>
+<p>In the next stories:</p>
+<ol>
+<li><strong>Found in 27 minutes:</strong> the first 24 hours in detail. The passwords bots tried, the commands they typed, and a crypto-mining worm that installed itself.</li>
+<li><strong>Low and slow:</strong> two machines on two continents sharing one password list.</li>
+<li><strong>I opened Telnet and a botnet moved in:</strong> traffic grew about 100×.</li>
+</ol>
+<p>The lesson already fits in one sentence: <strong>a new server is found within minutes, so it must be secure before it goes online, not after.</strong></p>
+<hr />
+<p><strong>Thanks for reading!</strong> Follow me here on Medium to get the next story in the series.</p>
+<ul>
+<li>🌐 Portfolio: <a href="https://fahd-aguenouz.vercel.app/">fahd-aguenouz.vercel.app</a></li>
+<li>💼 LinkedIn: <a href="https://www.linkedin.com/in/fahdaguenouz/">linkedin.com/in/fahdaguenouz</a></li>
+<li>💻 GitHub: <a href="https://github.com/fahdaguenouz">github.com/fahdaguenouz</a> (the lab code is in <a href="https://github.com/fahdaguenouz/sticky-trap">sticky-trap</a>)</li>
+<li>📝 Blog: <a href="https://fahdaguenouz.github.io/sticky-trap/">Sticky Trap</a></li>
+</ul>
+<p><em>This story was originally published on my blog, <a href="https://fahdaguenouz.github.io/sticky-trap/honeypot-diaries/building-a-honeypot-lab/">Sticky Trap</a>.</em></p>
+<p><em>Credits: Cowrie, OpenCanary, Grafana Loki, Alloy and Grafana. IP geolocation by DB-IP (CC BY 4.0). Map tiles © OpenStreetMap contributors.</em></p></body></html>
