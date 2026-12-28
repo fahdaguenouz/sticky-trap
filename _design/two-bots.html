@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><style>
+html,body{margin:0;width:1200px;height:550px;background:#0f1216;overflow:hidden;font-family:"DejaVu Sans",sans-serif}
+h1{position:absolute;left:60px;top:32px;margin:0;color:#efefef;font-size:28px}
+.sub{position:absolute;left:60px;top:76px;color:#9c9c9c;font-size:16px}
+.col{position:absolute;top:120px;width:520px;height:380px;background:#191919;border:1px solid #333;border-radius:12px;
+ font:15px/1.62 "DejaVu Sans Mono",monospace;color:#9c9c9c;padding:46px 22px 12px;box-sizing:border-box}
+.a{left:60px;border-top:3px solid #f2a600}.b{left:620px;border-top:3px solid #4ea1ff}
+.hd{position:absolute;top:12px;left:22px;font-weight:bold}
+.a .hd{color:#f2a600}.b .hd{color:#4ea1ff}
+.t{color:#5d6672}
+b{color:#efefef;font-weight:normal}
+.bom{color:#ff8a8a}
+.dots{color:#5d6672;padding-left:84px}
+.foot{position:absolute;right:60px;bottom:16px;color:#777;font-size:13px}
+</style></head><body>
+<h1>Same list, same order, different usernames</h1>
+<div class="sub">Real guesses from the logs, December 18 (UTC). One guess per connection. Bot A skips a few entries, but the order matches.</div>
+<div class="col a"><div class="hd">Bot A · 202.165.25.8 · user "root"</div>
+<div><span class="t">20:51:43</span>  <b>(empty)</b></div>
+<div><span class="t">20:52:39</span>  <b class="bom">\xef\xbb\xbf00099</b></div>
+<div><span class="t">20:53:53</span>  <b>0001</b></div>
+<div><span class="t">20:55:20</span>  <b>0002</b></div>
+<div><span class="t">20:57:49</span>  <b>0004</b></div>
+<div class="dots">⋮</div>
+<div><span class="t">21:32:13</span>  <b>0037</b></div>
+<div><span class="t">21:34:51</span>  <b>root$</b></div>
+<div><span class="t">21:35:43</span>  <b>root!@#$</b></div>
+<div><span class="t">21:36:35</span>  <b>root1</b></div>
+<div><span class="t">21:37:34</span>  <b>root123</b></div>
+
+</div>
+<div class="col b"><div class="hd">Bot B · 177.75.235.46 · user "ubuntu"</div>
+<div><span class="t">20:53:22</span>  <b>(empty)</b></div>
+<div><span class="t">20:55:02</span>  <b class="bom">\xef\xbb\xbf00099</b></div>
+<div><span class="t">20:59:40</span>  <b>0001</b></div>
+<div><span class="t">21:03:02</span>  <b>0002</b></div>
+<div><span class="t">21:10:17</span>  <b>0003</b></div>
+<div class="dots">⋮</div>
+<div><span class="t">22:35:20</span>  <b>0037</b></div>
+<div><span class="t">22:37:50</span>  <b>root!@#</b></div>
+<div><span class="t">22:40:16</span>  <b>root!</b></div>
+<div><span class="t">22:42:45</span>  <b>root$</b></div>
+<div><span class="t">22:45:08</span>  <b>root!@#$</b></div>
+<div><span class="t">22:47:31</span>  <b>root1</b></div>
+<div><span class="t">22:49:54</span>  <b>root123</b></div>
+</div>
+<div class="foot">Sticky Trap · Honeypot Diaries #3</div>
+</body></html>

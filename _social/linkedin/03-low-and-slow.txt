@@ -1,0 +1,26 @@
+Two machines. One password list. 4,413 guesses. 🐢
+
+On my honeypot, a bot in Malaysia and a bot in Brazil started attacking 2 minutes apart, and kept going for 3½ days.
+
+What made them interesting wasn't speed. It was patience:
+🔹 One password guess every minute or two, each on a new connection
+🔹 Bot B made ~27 guesses every hour for 85 hours straight, like a metronome
+🔹 Same list, same order: 0001, 0002 … 0037, root$, root1, root123 …
+🔹 Bot A tried them as "root", Bot B as "ubuntu"
+🔹 After each "login", the same check: echo xsec
+
+This is a "low and slow" attack. Tools like fail2ban often only block after a burst of failures, e.g. 5 in 10 minutes. A patient bot never trips that alarm, and each IP looks harmless on its own.
+
+And a small detail gave the attacker away: their first password started with the invisible bytes EF BB BF, a "byte order mark" that Windows editors like Notepad add to text files. The list was most likely edited on Windows.
+
+Lessons:
+✅ Use SSH keys and turn off password login: then the number of guesses doesn't matter
+✅ Never leave root or ubuntu with a simple password
+✅ Look at totals, not single IPs: two quiet addresses can be one loud attack
+
+Full story, charts and IOCs:
+📖 Blog: https://fahdaguenouz.github.io/sticky-trap/honeypot-diaries/low-and-slow/
+📖 Medium: [MEDIUM LINK]
+💻 Code: https://github.com/fahdaguenouz/sticky-trap
+
+#cybersecurity #honeypot #bruteforce #blueteam #SOC #threatintelligence #infosec #linuxsecurity #threathunting #learninginpublic

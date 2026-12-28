@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><style>
+html,body{margin:0;width:1200px;height:630px;overflow:hidden;background:#07090c;font-family:"DejaVu Sans",sans-serif}
+.hex{position:absolute;inset:0;opacity:.07;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='98' viewBox='0 0 56 98'%3E%3Cpath d='M28 66L0 50V16L28 0l28 16v34L28 66zm0 32L0 82V66l28 16 28-16v16L28 98z' fill='none' stroke='%23f2a600' stroke-width='1.2'/%3E%3C/svg%3E")}
+.vign{position:absolute;inset:0;background:radial-gradient(ellipse at 78% 50%,transparent 0,#07090c 72%)}
+.scan{position:absolute;inset:0;background:repeating-linear-gradient(0deg,transparent 0 3px,rgba(0,0,0,.25) 3px 4px);pointer-events:none}
+/* radar */
+.radar{position:absolute;right:-70px;top:25px;width:580px;height:580px;border-radius:50%;
+ background:radial-gradient(circle,rgba(242,166,0,.10) 0,rgba(242,166,0,.02) 60%,transparent 70%)}
+.ring{position:absolute;border:1px solid rgba(242,166,0,.22);border-radius:50%}
+.r1{inset:0}.r2{inset:80px}.r3{inset:160px}.r4{inset:230px}
+.ax{position:absolute;background:rgba(242,166,0,.15)}
+.ax.h{left:0;right:0;top:50%;height:1px}.ax.v{top:0;bottom:0;left:50%;width:1px}
+.sweep{position:absolute;inset:0;border-radius:50%;
+ background:conic-gradient(from 300deg,rgba(242,166,0,0) 0deg,rgba(242,166,0,.0) 20deg,rgba(242,166,0,.45) 58deg,rgba(242,166,0,0) 60deg)}
+.ping{position:absolute;width:10px;height:10px;margin:-5px;border-radius:50%;background:#ff4d4d;box-shadow:0 0 12px #ff4d4d,0 0 30px rgba(255,77,77,.6)}
+.ping::after{content:"";position:absolute;inset:-9px;border:1px solid rgba(255,77,77,.55);border-radius:50%}
+.ping.s{width:6px;height:6px;margin:-3px;opacity:.75}.ping.s::after{display:none}
+.tag{position:absolute;font:12px "DejaVu Sans Mono",monospace;color:#ff8a8a;white-space:nowrap}
+.core{position:absolute;left:50%;top:50%;width:16px;height:16px;margin:-8px;border-radius:3px;transform:rotate(45deg);
+ background:#f2a600;box-shadow:0 0 20px #f2a600}
+.coretag{position:absolute;left:50%;top:50%;margin:16px 0 0 -46px;font:11px "DejaVu Sans Mono",monospace;color:#f2a600;letter-spacing:.1em}
+/* left */
+.kicker{position:absolute;left:70px;top:62px;font:600 16px "DejaVu Sans Mono",monospace;color:#f2a600;letter-spacing:.2em}
+.kicker i{display:inline-block;width:9px;height:9px;border-radius:50%;background:#ff4d4d;box-shadow:0 0 10px #ff4d4d;margin-right:10px;vertical-align:1px}
+.timer{position:absolute;left:62px;top:96px;font:800 150px/1 "DejaVu Sans Mono",monospace;color:#f2a600;letter-spacing:-.04em;
+ text-shadow:0 0 18px rgba(242,166,0,.75),0 0 60px rgba(242,166,0,.35)}
+.timer span{color:#5b4a1d;text-shadow:none}
+.label{position:absolute;left:72px;top:262px;font:13px "DejaVu Sans Mono",monospace;color:#7d8590;letter-spacing:.18em}
+h1{position:absolute;left:68px;top:300px;margin:0;color:#f3f4f6;font-size:52px;line-height:1.05;font-weight:800;letter-spacing:-.01em}
+h1 b{color:#f2a600}
+.sub{position:absolute;left:70px;top:420px;width:560px;color:#a3abb5;font-size:20px;line-height:1.45}
+.cmd{position:absolute;left:70px;bottom:46px;width:600px;padding:12px 16px;border:1px solid #2a2f37;border-left:3px solid #ff4d4d;
+ background:rgba(18,20,24,.92);font:13px/1.5 "DejaVu Sans Mono",monospace;color:#c9d1d9;white-space:nowrap;overflow:hidden}
+.cmd em{font-style:normal;color:#ff8a8a}
+.foot{position:absolute;right:44px;bottom:22px;font:13px "DejaVu Sans Mono",monospace;color:#5d6672}
+</style></head><body>
+<div class="hex"></div>
+<div class="radar">
+  <div class="ring r1"></div><div class="ring r2"></div><div class="ring r3"></div><div class="ring r4"></div>
+  <div class="ax h"></div><div class="ax v"></div>
+  <div class="sweep"></div>
+  <div class="ping" style="left:72%;top:22%"></div><div class="tag" style="left:50%;top:9%">root / 0001</div>
+  <div class="ping" style="left:30%;top:30%"></div><div class="tag" style="left:9%;top:24%">ubuntu / 0002</div>
+  <div class="ping" style="left:62%;top:70%"></div><div class="tag" style="left:56%;top:76%">root / root123</div>
+  <div class="ping" style="left:24%;top:64%"></div><div class="tag" style="left:6%;top:69%">echo xsec</div>
+  <div class="ping s" style="left:45%;top:15%"></div><div class="ping s" style="left:83%;top:47%"></div>
+  <div class="ping s" style="left:40%;top:84%"></div><div class="ping s" style="left:14%;top:46%"></div>
+  <div class="ping s" style="left:56%;top:36%"></div><div class="ping s" style="left:76%;top:84%"></div>
+  <div class="core"></div><div class="coretag">HONEYPOT</div>
+</div>
+<div class="vign" style="opacity:.0"></div>
+<div class="kicker"><i></i>HONEYPOT DIARIES #3 · LOW AND SLOW</div>
+<div class="timer">4,413</div>
+<div class="label">PASSWORD GUESSES · 2 MACHINES · 3½ DAYS</div>
+<h1>Two bots,<br><b>one password list</b></h1>
+<div class="sub">One in Malaysia, one in Brazil, guessing every minute or two to stay under the radar.</div>
+<div class="cmd"><em>login</em> root / <em>\xef\xbb\xbf</em>00099 → <em>$</em> echo xsec → xsec</div>
+<div class="foot">Fahd Aguenouz · sticky-trap</div>
+<div class="scan"></div>
+</body></html>

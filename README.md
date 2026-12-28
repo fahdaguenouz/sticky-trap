@@ -12,6 +12,7 @@ attacks and how.
 |---|---|
 | 1 | [I built a honeypot lab on a student budget](https://fahdaguenouz.github.io/sticky-trap/honeypot-diaries/building-a-honeypot-lab/) |
 | 2 | [My server was 14 hours old when a worm moved in](https://fahdaguenouz.github.io/sticky-trap/honeypot-diaries/found-in-27-minutes/) |
+| 3 | [Two bots, one password list: 4,413 guesses, one every minute or two](https://fahdaguenouz.github.io/sticky-trap/honeypot-diaries/low-and-slow/) |
 
 ## The lab code
 

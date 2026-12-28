@@ -1,2 +1,23 @@
 <div id="read-progress" aria-hidden="true"></div>
 <script src="{{ '/assets/js/progress.js' | relative_url }}" defer></script>
+
+{% if page.collection == "posts" %}
+<!-- View counter badge (visitor-badge.laobi.icu). Counts every page load. -->
+<script>
+(function () {
+  var meta = document.querySelector(".page__hero--overlay .page__meta") ||
+             document.querySelector(".page__meta");
+  if (!meta) return;
+  var img = new Image();
+  img.alt = "views";
+  img.src = "https://visitor-badge.laobi.icu/badge?page_id=" +
+    encodeURIComponent("fahdaguenouz.sticky-trap{{ page.url }}") +
+    "&left_text=views&left_color=%23181d25&right_color=%23f2a600";
+  img.onerror = function () { span.remove(); };   // hide it if the service is down
+  var span = document.createElement("span");
+  span.className = "page__meta-views";
+  span.appendChild(img);
+  meta.appendChild(span);
+})();
+</script>
+{% endif %}

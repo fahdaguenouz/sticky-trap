@@ -242,3 +242,9 @@ blockquote {
   &:hover { border-color: $honey; color: $honey !important; box-shadow: 0 0 16px rgba(242,166,0,.25); }
 }
 .page__related-title { color: $honey; font-family: $monospace; }
+
+/* view-count badge next to the reading time */
+.page__meta-views {
+  margin-left: .9em; vertical-align: middle;
+  img { height: 18px; border: 0 !important; box-shadow: none !important; border-radius: 3px; vertical-align: middle; }
+}

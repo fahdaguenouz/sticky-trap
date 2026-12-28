@@ -1,0 +1,155 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>Medium paste: post 3</title>
+<style>body{max-width:720px;margin:40px auto;font:18px/1.6 Georgia,serif;color:#222}img{max-width:100%}code{background:#eee;padding:1px 4px}pre{background:#eee;padding:10px}
+.howto{font:14px sans-serif;background:#fff6dd;border:1px solid #f2a600;padding:12px 16px;border-radius:8px}</style></head><body>
+<div class="howto"><b>How to use:</b> click just before the title, press Ctrl+Shift+End, Ctrl+C, then Ctrl+V in a new Medium story. Delete this yellow box if it gets copied.</div>
+<h1>Two bots, one password list: 4,413 guesses, one every minute or two</h1>
+<h3>A machine in Malaysia and one in Brazil guessed slowly for three and a half days to stay under the radar. A stray Windows character gave the attacker away.</h3>
+<p><img alt="Cover" src="https://fahdaguenouz.github.io/sticky-trap/assets/images/posts/03-cover.png" /></p>
+<p>In the <a href="https://fahdaguenouz.github.io/sticky-trap/honeypot-diaries/found-in-27-minutes/">last story</a>
+my honeypot caught a crypto-mining worm in its first day. On the evening of
+day 2, something quieter started. It didn't look dangerous at first: <strong>two
+machines, each guessing one SSH password every minute or two.</strong></p>
+<p>It went on for three and a half days. By the end they had made <strong>4,413
+guesses</strong>, and the way they did it shows a trick worth knowing about.</p>
+<h2>Ten times the normal traffic, from two machines</h2>
+<p>My honeypot usually sees between 4 and 17 SSH connections an hour. In the
+hour starting 21:00 UTC on December 18, it saw <strong>67</strong>. Almost all of them
+came from two addresses:</p>
+<p><strong>Bot A</strong></p>
+<ul>
+<li>IP address: <code>202.165.25.8</code></li>
+<li>Location / network: Malaysia, an internet provider</li>
+<li>Username it tried: <code>root</code></li>
+<li>Started (UTC): Dec 18, 20:51</li>
+<li>Stopped: Dec 20, 08:46</li>
+<li>Guesses: 2,188</li>
+</ul>
+<p><strong>Bot B</strong></p>
+<ul>
+<li>IP address: <code>177.75.235.46</code></li>
+<li>Location / network: Brazil, an internet provider</li>
+<li>Username it tried: <code>ubuntu</code></li>
+<li>Started (UTC): Dec 18, 20:53</li>
+<li>Stopped: Dec 22, 08:56</li>
+<li>Guesses: 2,225</li>
+</ul>
+<p>Both addresses belong to ordinary internet providers, not data centres.
+That suggests these are <strong>hacked home or office devices</strong> (routers, cameras,
+small servers) being used by someone else. I can't prove that from my logs
+alone, but it's the usual pattern.</p>
+<h2>Why I think they're the same operation</h2>
+<p><strong>1. They started two minutes apart.</strong> Bot A at 20:51, Bot B at 20:53.</p>
+<p><strong>2. They used the same password list, in the same order.</strong> Here are their
+real guesses, side by side:</p>
+<p><img alt="The two bots' password guesses side by side" src="https://fahdaguenouz.github.io/sticky-trap/assets/images/posts/03-two-bots.png" /></p>
+<p>The list is the same: an empty password, then a strange first entry, then
+<code>0001</code>, <code>0002</code>, <code>0003</code> … all the way to <code>0037</code>, then variations of <code>root</code>:
+<code>root$</code>, <code>root!@#$</code>, <code>root1</code>, <code>root123</code> … Bot A tries them with the username
+<code>root</code>, Bot B with <code>ubuntu</code>. Splitting one list across two usernames and two
+machines covers more ground without either machine looking busy.</p>
+<p><strong>3. They ran the same check after logging in.</strong> My honeypot accepted
+almost any password at that time, so both bots "got in" many times. Every
+time, they typed the same thing:</p>
+<pre><code>$ echo xsec
+xsec
+</code></pre>
+<p><code>echo</code> just prints its text back. If the server answers <code>xsec</code>, the bot
+knows it has a working shell and can come back later. Only these two
+addresses ran <code>echo xsec</code> in my whole dataset. I found no public report
+linking this exact string to a known botnet, so for now I treat it as this
+group's signature.</p>
+<p><strong>One thing that is <em>not</em> evidence:</strong> both bots had the same SSH "fingerprint"
+(a hash of how the client starts the connection, called HASSH). That sounds
+convincing, but six other addresses in my logs share it, including the two
+machines that dropped the worm in post 2. It's simply the fingerprint of the
+<strong>standard SSH library in the Go programming language</strong>. It tells you "a Go
+program", not "the same attacker". Easy to over-read, so worth saying.</p>
+<h2>"Low and slow": hiding in plain sight</h2>
+<p><img alt="Password guesses per hour from the two bots over three and a half days" src="https://fahdaguenouz.github.io/sticky-trap/assets/images/posts/03-wave.png" /></p>
+<p>Look at the blue line. <strong>Bot B made about 27 guesses every single hour, for
+85 hours</strong>, like a metronome. That's one guess every two minutes or so, each
+on a fresh connection.</p>
+<p>Why so slow? Many basic protections, like <strong>fail2ban</strong>, a popular tool that
+blocks an IP address after too many failed logins, only react to a burst:
+for example, "5 failures within 10 minutes". A bot that waits two minutes
+between attempts may never trip that alarm. Splitting the work over two
+machines halves the rate again.</p>
+<p>This is called a <strong>"low and slow"</strong> attack. Each machine looks almost
+harmless on its own. You only see the attack when you look at the total, or
+notice two addresses walking through the same list.</p>
+<p>Bot A behaved differently: it <strong>sped up</strong> from about 36 to 83 guesses an
+hour, then stopped completely after 36 hours. Maybe it was cleaned up, maybe
+its owner rebooted it, maybe it was given another target. Bot B carried on
+alone for two more days.</p>
+<h2>The Windows clue</h2>
+<p>The first password in their list wasn't <code>00099</code>. It was this:</p>
+<pre><code>\xef\xbb\xbf00099
+</code></pre>
+<p>Those three bytes, <code>EF BB BF</code>, are called a <strong>byte order mark (BOM)</strong>. It's
+an invisible marker that some Windows editors, Notepad included, add to the
+start of a text file. You never see it on screen. But a program that reads
+the file without expecting it treats those bytes as part of the first line,
+so they ended up glued to the first password.</p>
+<p>So the attacker most likely <strong>wrote or edited their password list on
+Windows</strong>, then loaded it into a bot running on Linux devices. It doesn't
+identify anyone, but it's a nice example of how tiny mistakes leak
+information about an attacker's tools, and it makes that list easy to
+recognise in other people's logs.</p>
+<h2>What changed when I made the honeypot stricter</h2>
+<p>At first my honeypot accepted almost any password for <code>root</code>. That's
+realistic for <em>nothing</em>: no real server works that way, and some bots test
+for it. That evening I switched to a more believable setup, where only a few
+common weak passwords work and everything else is refused, like a real,
+badly managed server.</p>
+<p>You can see the change in the logs within three minutes:</p>
+<ul>
+<li><strong>21:44:30</strong> A: <code>root321</code> — accepted (old setup, last seconds)</li>
+<li><strong>21:47:09</strong> A: <code>root5321</code> — <strong>refused</strong></li>
+<li><strong>21:47:37</strong> B: <code>0017</code> — <strong>refused</strong></li>
+</ul>
+<p>The bots didn't notice and didn't care. They kept walking through their list
+for days, and Bot A only stopped much later. That fits a fully automated
+tool: it doesn't read the answers, it just ticks off the list and reports
+back any password that works.</p>
+<h2>Indicators of compromise</h2>
+<ul>
+<li><strong>IP</strong> <code>202.165.25.8</code>: Bot A: <code>root</code> guesses, Dec 18–20</li>
+<li><strong>IP</strong> <code>177.75.235.46</code>: Bot B: <code>ubuntu</code> guesses, Dec 18–22</li>
+<li><strong>Command</strong> <code>echo xsec</code>: Post-login check used only by this pair</li>
+<li><strong>Password</strong> <code>\xef\xbb\xbf00099</code>: First list entry with a UTF-8 BOM</li>
+<li><strong>HASSH</strong> <code>98ddc5604ef6a1006a2b49a58759fbe6</code>: Go's SSH library. Common, <strong>not</strong> specific to this group</li>
+</ul>
+<p>As always, these addresses are probably <strong>hacked devices</strong>. They're listed so
+defenders can recognise the pattern, not as an accusation against their
+owners.</p>
+<h2>What this means for you</h2>
+<ol>
+<li><strong>A slow attack is still an attack.</strong> If your only defence is "block
+   after 5 failures in 10 minutes", a patient bot will walk right past it.
+   Add longer windows, like "20 failures in a day", or better, make guessing
+   pointless.</li>
+<li><strong>Make guessing pointless: use SSH keys and turn off password login.</strong>
+   Then it doesn't matter whether a bot tries 4,000 passwords or 4 million.</li>
+<li><strong>Never leave <code>root</code> or <code>ubuntu</code> with a simple password.</strong> Those are
+   exactly the two accounts this pair targeted, and <code>0001</code>-style passwords
+   are among the first things they try.</li>
+<li><strong>Your own device could be "Bot A".</strong> Routers, cameras and NAS boxes with
+   default passwords are the machines that end up doing this to others.
+   Change default passwords and keep firmware updated.</li>
+<li><strong>Look at totals, not single IPs.</strong> Two quiet addresses using the same
+   list are one loud attack. That's exactly what a SOC's detection rules try
+   to catch.</li>
+</ol>
+<p><strong>Next post:</strong> I opened Telnet, and a Mirai botnet moved in. Traffic grew
+about 100 times.</p>
+<p><em>Data: my own honeypot logs (Cowrie), December 18–22, 2026. IP locations by
+<a href="https://db-ip.com">DB-IP</a> (CC BY 4.0).</em></p>
+<hr />
+<p><strong>Thanks for reading!</strong> This is part 3 of my honeypot series. Follow me to get the next one.</p>
+<ul>
+<li>🌐 Portfolio: <a href="https://fahd-aguenouz.vercel.app/">fahd-aguenouz.vercel.app</a></li>
+<li>💼 LinkedIn: <a href="https://www.linkedin.com/in/fahdaguenouz/">linkedin.com/in/fahdaguenouz</a></li>
+<li>💻 GitHub: <a href="https://github.com/fahdaguenouz">github.com/fahdaguenouz</a></li>
+<li>📝 Blog: <a href="https://fahdaguenouz.github.io/sticky-trap/">Sticky Trap</a></li>
+</ul>
+<p><em>Originally published on my blog, <a href="https://fahdaguenouz.github.io/sticky-trap/honeypot-diaries/low-and-slow/">Sticky Trap</a>.</em></p></body></html>
