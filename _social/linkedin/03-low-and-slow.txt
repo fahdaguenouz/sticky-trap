@@ -20,7 +20,7 @@ Lessons:
 
 Full story, charts and IOCs:
 📖 Blog: https://fahdaguenouz.github.io/sticky-trap/honeypot-diaries/low-and-slow/
-📖 Medium: [MEDIUM LINK]
+📖 Medium: https://medium.com/@fahdaguenouz/two-bots-on-opposite-sides-of-the-world-attacked-my-server-with-the-same-password-list-2d17ea80a86b
 💻 Code: https://github.com/fahdaguenouz/sticky-trap
 
 #cybersecurity #honeypot #bruteforce #blueteam #SOC #threatintelligence #infosec #linuxsecurity #threathunting #learninginpublic
