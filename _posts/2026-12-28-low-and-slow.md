@@ -1,5 +1,5 @@
 ---
-title: "Two bots, one password list: 4,413 guesses, one every minute or two"
+title: "Two bots on opposite sides of the world attacked my server with the same password list"
 excerpt: "A machine in Malaysia and one in Brazil shared a password list and guessed slowly for three and a half days, staying under the radar of simple alarms. A stray Windows character gave the attacker away."
 date: 2026-12-28
 categories: [honeypot-diaries]

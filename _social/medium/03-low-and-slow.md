@@ -1,4 +1,4 @@
-# Two bots, one password list: 4,413 guesses, one every minute or two
+# Two bots on opposite sides of the world attacked my server with the same password list
 
 ### A machine in Malaysia and one in Brazil guessed slowly for three and a half days to stay under the radar. A stray Windows character gave the attacker away.
 

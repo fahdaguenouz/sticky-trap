@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><style>
+html,body{margin:0;width:1200px;height:630px;overflow:hidden;background:#06080b;font-family:"DejaVu Sans",sans-serif}
+.hex{position:absolute;inset:0;opacity:.06;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='98' viewBox='0 0 56 98'%3E%3Cpath d='M28 66L0 50V16L28 0l28 16v34L28 66zm0 32L0 82V66l28 16 28-16v16L28 98z' fill='none' stroke='%23f2a600' stroke-width='1.2'/%3E%3C/svg%3E")}
+.glowR{position:absolute;right:-140px;top:120px;width:560px;height:560px;border-radius:50%;background:radial-gradient(circle,rgba(242,166,0,.20),transparent 65%)}
+svg{position:absolute;left:0;top:0}
+.scan{position:absolute;inset:0;background:repeating-linear-gradient(0deg,transparent 0 3px,rgba(0,0,0,.22) 3px 4px)}
+.kicker{position:absolute;left:64px;top:46px;font:600 15px "DejaVu Sans Mono",monospace;color:#f2a600;letter-spacing:.22em}
+.kicker i{display:inline-block;width:9px;height:9px;border-radius:50%;background:#ff4d4d;box-shadow:0 0 10px #ff4d4d;margin-right:10px;vertical-align:1px}
+h1{position:absolute;left:62px;top:80px;margin:0;color:#f4f5f7;font-size:62px;line-height:1.02;font-weight:800;letter-spacing:-.015em}
+h1 b{color:#f2a600;text-shadow:0 0 28px rgba(242,166,0,.45)}
+.lbl{position:absolute;left:64px;font:600 12px "DejaVu Sans Mono",monospace;letter-spacing:.14em}
+.stat{position:absolute;left:64px;bottom:40px;display:flex;gap:40px;font:12px "DejaVu Sans Mono",monospace;color:#7d8590;letter-spacing:.12em}
+.stat b{display:block;font:800 34px "DejaVu Sans Mono",monospace;color:#f4f5f7;letter-spacing:-.02em;margin-bottom:4px}
+.stat div:first-child b{color:#f2a600;text-shadow:0 0 18px rgba(242,166,0,.5)}
+.foot{position:absolute;right:42px;bottom:20px;font:13px "DejaVu Sans Mono",monospace;color:#5d6672}
+</style></head><body>
+<div class="hex"></div><div class="glowR"></div>
+<svg width="1200" height="630" id="s"></svg>
+<div class="kicker"><i></i>HONEYPOT DIARIES #3 · LOW AND SLOW</div>
+<h1>Two bots.<br><b>One password list.</b></h1>
+<div class="lbl" style="top:340px;color:#f2a600">BOT A · MALAYSIA · user root</div>
+<div class="lbl" style="top:458px;color:#4ea1ff">BOT B · BRAZIL · user ubuntu</div>
+<div class="stat">
+  <div><b>4,413</b>GUESSES</div>
+  <div><b>3½</b>DAYS</div>
+  <div><b>1–2 min</b>BETWEEN TRIES</div>
+</div>
+<div class="foot">Fahd Aguenouz · sticky-trap</div>
+<div class="scan"></div>
+<script>
+const s=document.getElementById('s'), NS='http://www.w3.org/2000/svg';
+function el(t,a,txt){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(txt)e.textContent=txt;s.appendChild(e);return e}
+const defs=el('defs',{});
+defs.innerHTML=`<filter id="g" x="-20%" y="-60%" width="140%" height="220%"><feGaussianBlur stdDeviation="3.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+<linearGradient id="fa" x1="0" x2="1"><stop offset="0" stop-color="#f2a600" stop-opacity="0"/><stop offset=".3" stop-color="#f2a600"/><stop offset="1" stop-color="#f2a600"/></linearGradient>
+<linearGradient id="fb" x1="0" x2="1"><stop offset="0" stop-color="#4ea1ff" stop-opacity="0"/><stop offset=".3" stop-color="#4ea1ff"/><stop offset="1" stop-color="#4ea1ff"/></linearGradient>`;
+const HX=1015, HY=395;
+// A heartbeat line: flat, with one spike per password guess, then it curves into the honeypot.
+function beat(y, first, period, grad, color, labels){
+  let d=`M 40 ${y}`; let i=0;
+  for(let sx=first; sx+40<=800; sx+=period, i++){
+    d+=` L ${sx} ${y} L ${sx+7} ${y-9} L ${sx+15} ${y-58} L ${sx+24} ${y+20} L ${sx+32} ${y}`;
+    el('text',{x:sx+15,y:y-68,fill:color,'font-family':'DejaVu Sans Mono','font-size':12,'text-anchor':'middle',
+      opacity:(0.3+0.7*(sx/800)).toFixed(2)}, labels[i] ?? '…');
+  }
+  d+=` L 830 ${y} C 920 ${y}, 905 ${HY}, ${HX-62} ${HY}`;
+  el('path',{d,fill:'none',stroke:`url(#${grad})`,'stroke-width':3,filter:'url(#g)','stroke-linejoin':'round','stroke-linecap':'round'});
+}
+beat(330, 330, 92,  'fa', '#f2a600', ['0001','0002','0004','0005','0006']);
+beat(448, 345, 150, 'fb', '#4ea1ff', ['0001','0002','0003']);
+// The honeypot: glowing hexagon
+function hexPts(cx,cy,r){return [...Array(6)].map((_,k)=>{const a=Math.PI/3*k-Math.PI/2;return (cx+r*Math.cos(a)).toFixed(1)+','+(cy+r*Math.sin(a)).toFixed(1)}).join(' ')}
+el('polygon',{points:hexPts(HX,HY,86),fill:'none',stroke:'rgba(242,166,0,.22)','stroke-width':1.5});
+el('polygon',{points:hexPts(HX,HY,62),fill:'rgba(242,166,0,.08)',stroke:'#f2a600','stroke-width':2.5,filter:'url(#g)'});
+el('polygon',{points:hexPts(HX,HY,22),fill:'#f2a600',filter:'url(#g)'});
+el('text',{x:HX,y:HY+112,fill:'#f2a600','font-family':'DejaVu Sans Mono','font-size':13,'text-anchor':'middle','letter-spacing':3},'HONEYPOT');
+el('text',{x:HX,y:HY-104,fill:'#c9d1d9','font-family':'DejaVu Sans Mono','font-size':14,'text-anchor':'middle'},'$ echo xsec');
+</script>
+</body></html>
